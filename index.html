@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feedback Loop – Kalvium prototype</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--tx:#1d1d1b;--mu:#6b6a64;--bd:#e4e2da;--ac:#2f5bea;--acb:#e8eefe;--rd:#c0392b;--rdb:#fdeceb;--am:#a86a00;--amb:#fff3dc;--gn:#1f7a4d;--gnb:#e3f5eb;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--card:#222220;--tx:#f0efe9;--mu:#a3a199;--bd:#37362f;--ac:#7c9bff;--acb:#232c4d;--rd:#ff8f84;--rdb:#3d2220;--am:#f2b84b;--amb:#3b2e12;--gn:#6fd49e;--gnb:#173325;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171716;--card:#222220;--tx:#f0efe9;--mu:#a3a199;--bd:#37362f;--ac:#7c9bff;--acb:#232c4d;--rd:#ff8f84;--rdb:#3d2220;--am:#f2b84b;--amb:#3b2e12;--gn:#6fd49e;--gnb:#173325;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}p{margin:0 0 8px}
+.mu{color:var(--mu);font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.frame{border-left:4px solid var(--ac)}
+.tabs{display:flex;gap:6px;margin:14px 0;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:4px}
+.tabs button{flex:1;border:0;background:none;color:var(--mu);padding:9px;border-radius:7px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--ac);color:#fff}
+button{font:inherit}.b{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.b:hover{border-color:var(--ac)}.b.p{background:var(--ac);color:#fff;border-color:var(--ac)}.b:disabled{opacity:.45;cursor:not-allowed}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px}
+.t1{background:var(--rdb);color:var(--rd)}.t2{background:var(--amb);color:var(--am)}.t3{background:var(--acb);color:var(--ac)}.ok{background:var(--gnb);color:var(--gn)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+.bar{height:8px;background:var(--bd);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--gn);transition:width .3s}
+.item.done{opacity:.65}.item h3{font-size:15px;margin:6px 0}
+.lbl{font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;margin-top:8px}
+code{display:block;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font:13px/1.4 ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre;margin:4px 0}
+textarea,input,select{width:100%;font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;margin-top:6px}
+.q{background:var(--acb);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px}
+.chip{border:1px dashed var(--ac);color:var(--ac);background:none;border-radius:99px;padding:5px 11px;cursor:pointer;font-size:13px}
+.chip:hover{background:var(--acb)}.timer{font-variant-numeric:tabular-nums;font-weight:700}.late{color:var(--rd)}
+.hide{display:none}.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat .card b{font-size:17px}@media(max-width:640px){.stat{grid-template-columns:1fr}}.hr{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.hr .tx{flex:1;min-width:180px}.hr .bar{width:120px;margin:0}.btnt{border:0;cursor:pointer;font:inherit}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+</style></head><body><div class="w">
+<h1>Feedback Loop</h1>
+<div class="mu">Prototype for Kalvium · Student Learning · Aarav’s “Todo App (React)” submission</div>
+
+<div class="card frame" style="margin-top:14px">
+<h2>The problem I chose</h2>
+<p><b>Feedback gets delivered but not acted on.</b> It arrives as a paragraph, so students can’t tell what matters most, what “fixed” looks like, or whom to ask. Mentors, meanwhile, retype the same comments.</p>
+<p class="mu"><b>Bet:</b> turn feedback into a short, prioritised action list the student can work through and question item by item, and give mentors reusable building blocks so a 2-minute review produces that list. <b>Success signal:</b> % of feedback items marked done before the next submission. Assumptions are illustrative, not real data.</p>
+</div>
+
+<div class="tabs"><button id="tS" class="on">Student view</button><button id="tM">Mentor view</button></div>
+
+<section id="S"></section>
+<section id="M" class="hide"></section>
+<section id="H" class="hide"></section>
+</div>
+<script>
+const LIB=[
+ {pri:1,title:"Validate empty input",what:"Users can add a blank task, which breaks the list and the count.",how:"Trim the value and return early if it is empty.",code:"if (!text.trim()) return;",seen:7},
+ {pri:2,title:"Split large components",what:"App.jsx handles input, list and filters in one place, so it is hard to read and test.",how:"Move the list item and the input form into their own components.",code:"<TodoItem todo={t} onToggle={toggle} />",seen:5},
+ {pri:2,title:"Use meaningful names",what:"Variables like x and temp hide intent for the next reader.",how:"Rename them to what they hold, e.g. todoText, filteredTodos.",code:"",seen:9},
+ {pri:3,title:"Add keyboard support",what:"Pressing Enter does not add a task.",how:"Handle onKeyDown and submit on Enter.",code:"onKeyDown={e => e.key==='Enter' && add()}",seen:3}
+];
+let items=[
+ {id:1,pri:1,title:"Validate empty input",what:"Users can add a blank task, which breaks the list and the count.",why:"Blank tasks make the app feel broken and are the first thing a reviewer will try.",how:"Trim the value and return early if it is empty.",code:"if (!text.trim()) return;",st:"open",q:"",r:""},
+ {id:2,pri:2,title:"Split App.jsx into smaller components",what:"App.jsx handles input, list and filters in one place.",why:"Small components are easier to read, test and reuse in your next project.",how:"Move the list row and the input form into their own components.",code:"<TodoItem todo={t} onToggle={toggle} />",st:"open",q:"",r:""},
+ {id:3,pri:3,title:"Rename x and temp",what:"Variable names hide intent.",why:"Names are the cheapest documentation you have.",how:"Rename them to what they hold, e.g. todoText.",code:"",st:"open",q:"",r:""}
+];
+const P={1:["Fix first","t1"],2:["Next","t2"],3:["Polish","t3"]};
+let sent=false,openQ=null,start=Date.now(),used=0,nid=10,tick;
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mins={1:10,2:20,3:5};
+
+function student(){
+ if(!sent){$("#S").innerHTML='<div class="card"><h2>No feedback yet</h2><p class="mu">Switch to the Mentor view, add feedback, and press “Send to student”.</p></div>';return}
+ const done=items.filter(i=>i.st==="done").length,blk=items.filter(i=>i.pri===1&&i.st!=="done").length;
+ const todo=items.filter(i=>i.st!=="done"),time=todo.reduce((a,i)=>a+mins[i.pri],0);
+ let h=`<div class="card"><div class="row sp"><h2 style="margin:0">Your feedback: ${done} of ${items.length} done</h2><span class="mu">${todo.length?"About "+time+" min left":"All addressed"}</span></div>
+ <div class="bar"><i style="width:${items.length?done/items.length*100:0}%"></i></div>
+ <p class="mu" style="margin:0"><b>What went well:</b> clean state handling and a clear file structure. Keep doing this.</p></div>`;
+ [...items].sort((a,b)=>a.pri-b.pri).forEach(i=>{
+  const d=i.st==="done";
+  h+=`<div class="card item ${d?"done":""}"><div class="row sp"><span class="tag ${P[i.pri][1]}">${P[i.pri][0]}</span>${d?'<span class="tag ok">Done</span>':'<span class="mu">~'+mins[i.pri]+' min</span>'}</div>
+  <h3>${esc(i.title)}</h3>
+  <div class="lbl">What I noticed</div><p>${esc(i.what)}</p>
+  ${i.why?`<div class="lbl">Why it matters</div><p>${esc(i.why)}</p>`:""}
+  <div class="lbl">How to fix</div><p>${esc(i.how)}</p>${i.code?`<code>${esc(i.code)}</code>`:""}
+  ${i.q?`<div class="q"><b>You asked:</b> ${esc(i.q)}${i.r?`<br><b>Mentor:</b> ${esc(i.r)}`:'<br><span class="mu">Waiting for your mentor…</span>'}</div>`:""}
+  <div class="row" style="margin-top:10px">
+   <button class="b ${d?"":"p"}" onclick="tog(${i.id})">${d?"Undo":"Mark as done"}</button>
+   ${!d&&!i.q?`<button class="b" onclick="openQ=${i.id};student()">I don’t get this</button>`:""}</div>
+  ${openQ===i.id?`<textarea id="qt" rows="2" placeholder="What part is unclear? e.g. where exactly should this go?"></textarea><div class="row" style="margin-top:6px"><button class="b p" onclick="ask(${i.id})">Send question</button><button class="b" onclick="openQ=null;student()">Cancel</button></div>`:""}</div>`});
+ h+=`<button class="b p" ${blk||!todo.length&&false?"disabled":""} onclick="alert('Resubmitted! The mentor will see which items you addressed.')">Resubmit my work</button>
+ <span class="mu"> ${blk?blk+" “Fix first” item(s) left before you can resubmit":""}</span>`;
+ $("#S").innerHTML=h}
+
+function mentor(){
+ const asked=items.filter(i=>i.q&&!i.r),done=items.filter(i=>i.st==="done").length;
+ let h=`<div class="card"><div class="row sp"><div><h2 style="margin:0">Reviewing: Aarav K.</h2><span class="mu">Todo App (React) · Submission 2</span></div>
+ <div class="row"><span>Review time <span id="tm" class="timer">0:00</span> <span class="mu">/ 2:00</span></span><button class="b" onclick="show('H')">Feedback history →</button></div></div></div>
+ <div class="grid"><div>
+ <div class="card"><h2>1 · Tap common feedback</h2><p class="mu">Reusable blocks, already structured. Counts show how often this came up across your reviews this week.</p>
+ <div class="row">${LIB.map((l,k)=>`<button class="chip" onclick="addLib(${k})">+ ${esc(l.title)} · ${l.seen}×</button>`).join("")}</div></div>
+ <div class="card"><h2>2 · Or write your own</h2>
+ <input id="nt" placeholder="Short title"><textarea id="nw" rows="2" placeholder="What did you notice? And how can they fix it?"></textarea>
+ <select id="np"><option value="1">Fix first</option><option value="2" selected>Next</option><option value="3">Polish</option></select>
+ <div class="row" style="margin-top:8px"><button class="b" onclick="addOwn()">Add item</button></div></div></div>
+ <div><div class="card"><h2>Feedback to send (${items.length})</h2>
+ ${items.length?items.map(i=>`<div class="row sp" style="padding:6px 0;border-bottom:1px solid var(--bd)"><span><span class="tag ${P[i.pri][1]}">${P[i.pri][0]}</span> ${esc(i.title)}</span><button class="b" onclick="rm(${i.id})">✕</button></div>`).join(""):'<p class="mu">Nothing yet.</p>'}
+ <div class="row" style="margin-top:10px"><button class="b p" onclick="send()">${sent?"Update student":"Send to student"}</button></div>
+ ${used?`<p class="mu" style="margin-top:8px">You reused ${used} saved block(s), roughly ${used*40} sec saved.</p>`:""}</div>
+ <div class="card"><h2>Student activity</h2>${sent?`<p>${done} of ${items.length} items marked done.</p>`:'<p class="mu">Appears after you send.</p>'}
+ ${asked.length?asked.map(i=>`<div class="q"><b>Question on “${esc(i.title)}”:</b> ${esc(i.q)}<textarea id="r${i.id}" rows="2" placeholder="Reply"></textarea><button class="b p" style="margin-top:6px" onclick="reply(${i.id})">Reply</button></div>`).join(""):(sent?'<p class="mu">No open questions.</p>':"")}
+ ${items.some(i=>i.q&&i.r)?'<p class="mu" style="margin-top:8px">Tip: if several students ask about the same item, rewrite it clearer in your library.</p>':""}</div></div></div>`;
+ $("#M").innerHTML=h;clock()}
+
+function clock(){clearInterval(tick);const f=()=>{const e=$("#tm");if(!e)return;const s=Math.floor((Date.now()-start)/1000);e.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");e.className="timer"+(s>120?" late":"")};f();tick=setInterval(f,1000)}
+function addLib(k){const l=LIB[k];if(items.some(i=>i.title===l.title))return;items.push({id:nid++,pri:l.pri,title:l.title,what:l.what,why:"",how:l.how,code:l.code,st:"open",q:"",r:""});used++;mentor()}
+function addOwn(){const t=$("#nt").value.trim(),w=$("#nw").value.trim();if(!t||!w)return;items.push({id:nid++,pri:+$("#np").value,title:t,what:w,why:"",how:"See my note above.",code:"",st:"open",q:"",r:""});mentor()}
+function rm(id){items=items.filter(i=>i.id!==id);mentor()}
+function send(){sent=true;mentor();student();alert("Sent. Switch to Student view to see what Aarav sees.")}
+function tog(id){const i=items.find(x=>x.id===id);i.st=i.st==="done"?"open":"done";student()}
+function ask(id){const v=$("#qt").value.trim();if(!v)return;items.find(x=>x.id===id).q=v;openQ=null;student()}
+function reply(id){const v=$("#r"+id).value.trim();if(!v)return;items.find(x=>x.id===id).r=v;mentor()}
+const HIST=[{t:"Use meaningful names",n:9,m:"78% acted on · 0 questions",s:"in"},{t:"Validate empty input",n:7,m:"71% acted on · 1 question",s:"in"},{t:"Missing error handling on fetch",n:6,m:"52% acted on · 2 questions",s:"add",k:"c"},{t:"Split large components",n:5,m:"40% acted on · 4 questions",s:"warn"},{t:"Inconsistent folder structure",n:4,m:"60% acted on · 0 questions",s:"add",k:"e"}];
+let lib={c:false,e:false};
+function tg(k){lib[k]=!lib[k];history()}
+function history(){
+ const st=h=>h.s==="in"?'<span class="tag ok">In library</span>':h.s==="warn"?'<span class="tag t2">Needs clearer wording</span>':lib[h.k]?`<button class="tag ok btnt" onclick="tg('${h.k}')">✓ Added to library</button>`:`<button class="b" onclick="tg('${h.k}')">Add to library</button>`;
+ $("#H").innerHTML=`<div class="card"><div class="row sp"><div><h2 style="margin:0">Feedback history</h2><span class="mu">Last 7 days · 24 submissions reviewed · illustrative data</span></div><button class="b" onclick="show('M')">← Back to review</button></div></div>
+ <div class="stat"><div class="card"><div class="lbl" style="margin:0">Most repeated</div><b>Use meaningful names</b><div class="mu">9× this week</div></div><div class="card"><div class="lbl" style="margin:0">Acted on within 48h</div><b>62%</b><div class="mu">of feedback items</div></div><div class="card"><div class="lbl" style="margin:0">Asked for clarification</div><b>7 questions</b><div class="mu">4 on one item</div></div></div>
+ <div class="card" style="background:var(--acb);border-color:transparent"><b style="color:var(--ac)">What to do next</b><p style="margin:4px 0 0">“Split large components” was repeated 5 times, only 40% of students acted on it, and 4 asked what it meant. Add a worked example to that library block so the next review answers the question before it is asked.</p></div>
+ <h2>Issues you repeat most</h2>`+HIST.map(h=>`<div class="card hr"><div class="tx"><b>${esc(h.t)}</b><div class="mu">${h.m}</div></div><b style="font-size:18px">${h.n}×</b><div class="bar"><i style="width:${h.n/9*100}%;background:var(--ac)"></i></div><div style="min-width:150px;text-align:right">${st(h)}</div></div>`).join("")+`<p class="mu">Counts and rates are illustrative, not real performance data.</p>`}
+function show(v){["S","M","H"].forEach(x=>$("#"+x).classList.toggle("hide",x!==v));$("#tS").classList.toggle("on",v==="S");$("#tM").classList.toggle("on",v!=="S");clearInterval(tick);if(v==="M")mentor();else if(v==="H")history();else student()}
+$("#tS").onclick=()=>show("S");$("#tM").onclick=()=>show("M");
+sent=true;show("S");
+</script></body></html>
